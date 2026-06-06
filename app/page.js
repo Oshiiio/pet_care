@@ -146,17 +146,31 @@ export default function Home() {
     };
   }, []);
 
-  function handleSubmit(event) {
-    event.preventDefault();
-    const form = event.currentTarget;
+  function recordBooking(form) {
     const data = new FormData(form);
     const petName = String(data.get("petName") || "").trim();
+    const visitTime = String(data.get("visitTime") || "").trim();
+    const formattedVisitTime = visitTime.replace("T", " ");
+    const timeText = formattedVisitTime ? `，期望到店时间为 ${formattedVisitTime}` : "";
     setToast(
       petName
-        ? `${petName}的预约已记录，我们会尽快联系确认时间。`
-        : "预约已记录，我们会尽快联系确认时间。"
+        ? `${petName}的预约已记录${timeText}，我们会尽快联系确认。`
+        : `预约已记录${timeText}，我们会尽快联系确认。`
     );
     form.reset();
+  }
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    recordBooking(event.currentTarget);
+  }
+
+  function handleBookingClick(event) {
+    const form = event.currentTarget.form;
+    if (!form?.reportValidity()) {
+      return;
+    }
+    recordBooking(form);
   }
 
   return (
@@ -295,6 +309,10 @@ export default function Home() {
               </select>
             </label>
             <label>
+              期望到店时间
+              <input name="visitTime" type="datetime-local" required />
+            </label>
+            <label>
               联系方式
               <input name="phone" inputMode="tel" placeholder="手机号" required />
             </label>
@@ -302,7 +320,7 @@ export default function Home() {
               备注
               <textarea name="note" placeholder="品种、体重、是否怕水或怕吹风" />
             </label>
-            <button className="button" type="submit">提交预约</button>
+            <button className="button" type="button" onClick={handleBookingClick}>提交预约</button>
             <div className="toast" role="status" aria-live="polite">{toast}</div>
           </form>
         </section>
