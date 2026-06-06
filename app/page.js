@@ -29,6 +29,25 @@ const services = [
   }
 ];
 
+const testimonials = [
+  {
+    quote: "第一次洗护前会先让狗狗熟悉环境，吹干也很耐心。接回时毛很蓬松，指甲也处理得很整齐。",
+    author: "小柴「豆包」家长"
+  },
+  {
+    quote: "猫咪平时很怕吹风，这次全程有安抚和休息，回家后状态很放松，耳朵也清理得很干净。",
+    author: "英短「糯米」家长"
+  },
+  {
+    quote: "预约前会先问毛结和皮肤情况，价格说得很清楚。洗完还提醒我们换毛期要怎么梳。",
+    author: "边牧「可乐」家长"
+  },
+  {
+    quote: "造型没有剪得太夸张，保留了狗狗原本的样子，脚底毛和肚皮都修得很细致。",
+    author: "泰迪「奶茶」家长"
+  }
+];
+
 const storeLocation = {
   name: "百分百宠物店",
   address: "上海市浦东新区锦安东路64号",
@@ -68,6 +87,7 @@ async function getStorePoint() {
 
 export default function Home() {
   const [currentSlide, setCurrentSlide] = useState(0);
+  const [currentTestimonial, setCurrentTestimonial] = useState(0);
   const [toast, setToast] = useState("");
   const mapRef = useRef(null);
 
@@ -75,6 +95,14 @@ export default function Home() {
     const timer = window.setInterval(() => {
       setCurrentSlide((slide) => (slide + 1) % heroImages.length);
     }, 4500);
+
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setCurrentTestimonial((index) => (index + 1) % testimonials.length);
+    }, 5200);
 
     return () => window.clearInterval(timer);
   }, []);
@@ -274,10 +302,24 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="section">
+        <section className="section" aria-label="客户评价">
           <div className="quote">
-            <p>“第一次洗护前会先让狗狗熟悉环境，吹干也很耐心。接回时毛很蓬松，指甲也处理得很整齐。”</p>
-            <footer>客户评价 · 小柴「豆包」家长</footer>
+            <article className="quote-slide" key={testimonials[currentTestimonial].author}>
+              <p>“{testimonials[currentTestimonial].quote}”</p>
+              <footer>客户评价 · {testimonials[currentTestimonial].author}</footer>
+            </article>
+            <div className="quote-dots" aria-label="切换客户评价">
+              {testimonials.map((testimonial, index) => (
+                <button
+                  aria-label={`查看${testimonial.author}的评价`}
+                  aria-pressed={index === currentTestimonial}
+                  className={index === currentTestimonial ? "is-active" : ""}
+                  key={testimonial.author}
+                  onClick={() => setCurrentTestimonial(index)}
+                  type="button"
+                />
+              ))}
+            </div>
           </div>
         </section>
 

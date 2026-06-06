@@ -355,6 +355,11 @@
       box-shadow: var(--shadow);
     }
 
+    .quote-slide {
+      min-height: 130px;
+      animation: quoteFade 480ms ease both;
+    }
+
     .quote p {
       margin: 0;
       font-size: 22px;
@@ -365,6 +370,39 @@
       margin-top: 18px;
       color: var(--muted);
       font-weight: 700;
+    }
+
+    .quote-dots {
+      display: flex;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .quote-dots button {
+      width: 10px;
+      height: 10px;
+      padding: 0;
+      border: 0;
+      border-radius: 999px;
+      background: #d9d1c3;
+      cursor: pointer;
+    }
+
+    .quote-dots button.is-active {
+      width: 28px;
+      background: var(--coral);
+    }
+
+    @keyframes quoteFade {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     .booking {
@@ -637,10 +675,18 @@
       </div>
     </section>
 
-    <section class="section">
+    <section class="section" aria-label="客户评价">
       <div class="quote">
-        <p>“第一次洗护前会先让狗狗熟悉环境，吹干也很耐心。接回时毛很蓬松，指甲也处理得很整齐。”</p>
-        <footer>客户评价 · 小柴「豆包」家长</footer>
+        <article class="quote-slide">
+          <p>“第一次洗护前会先让狗狗熟悉环境，吹干也很耐心。接回时毛很蓬松，指甲也处理得很整齐。”</p>
+          <footer>客户评价 · 小柴「豆包」家长</footer>
+        </article>
+        <div class="quote-dots" aria-label="切换客户评价">
+          <button class="is-active" type="button" aria-label="查看小柴「豆包」家长的评价" aria-pressed="true"></button>
+          <button type="button" aria-label="查看英短「糯米」家长的评价" aria-pressed="false"></button>
+          <button type="button" aria-label="查看边牧「可乐」家长的评价" aria-pressed="false"></button>
+          <button type="button" aria-label="查看泰迪「奶茶」家长的评价" aria-pressed="false"></button>
+        </div>
       </div>
     </section>
 
@@ -699,6 +745,26 @@
     const form = document.querySelector("#bookingForm");
     const toast = document.querySelector("#toast");
     const storeMap = document.querySelector("#storeMap");
+    const quoteSlide = document.querySelector(".quote-slide");
+    const quoteDots = document.querySelectorAll(".quote-dots button");
+    const testimonials = [
+      {
+        quote: "第一次洗护前会先让狗狗熟悉环境，吹干也很耐心。接回时毛很蓬松，指甲也处理得很整齐。",
+        author: "小柴「豆包」家长"
+      },
+      {
+        quote: "猫咪平时很怕吹风，这次全程有安抚和休息，回家后状态很放松，耳朵也清理得很干净。",
+        author: "英短「糯米」家长"
+      },
+      {
+        quote: "预约前会先问毛结和皮肤情况，价格说得很清楚。洗完还提醒我们换毛期要怎么梳。",
+        author: "边牧「可乐」家长"
+      },
+      {
+        quote: "造型没有剪得太夸张，保留了狗狗原本的样子，脚底毛和肚皮都修得很细致。",
+        author: "泰迪「奶茶」家长"
+      }
+    ];
     const storeLocation = {
       name: "百分百宠物店",
       address: "上海市浦东新区锦安东路64号",
@@ -707,6 +773,7 @@
     };
 
     let currentSlide = 0;
+    let currentTestimonial = 0;
 
     if (heroSlides.length > 1) {
       setInterval(() => {
@@ -714,6 +781,31 @@
         currentSlide = (currentSlide + 1) % heroSlides.length;
         heroSlides[currentSlide].classList.add("is-active");
       }, 4500);
+    }
+
+    function showTestimonial(index) {
+      currentTestimonial = index;
+      const testimonial = testimonials[currentTestimonial];
+      quoteSlide.innerHTML = `
+        <p>“${testimonial.quote}”</p>
+        <footer>客户评价 · ${testimonial.author}</footer>
+      `;
+      quoteSlide.style.animation = "none";
+      quoteSlide.offsetHeight;
+      quoteSlide.style.animation = "";
+      quoteDots.forEach((dot, dotIndex) => {
+        dot.classList.toggle("is-active", dotIndex === currentTestimonial);
+        dot.setAttribute("aria-pressed", String(dotIndex === currentTestimonial));
+      });
+    }
+
+    if (quoteSlide && quoteDots.length > 1) {
+      quoteDots.forEach((dot, index) => {
+        dot.addEventListener("click", () => showTestimonial(index));
+      });
+      setInterval(() => {
+        showTestimonial((currentTestimonial + 1) % testimonials.length);
+      }, 5200);
     }
 
     form.addEventListener("submit", (event) => {
